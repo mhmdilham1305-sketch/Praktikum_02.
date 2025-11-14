@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Site Name - Cart & Checkout</title>
+<style>
+  /* Reset dan font */
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    margin: 0;
+    padding: 0;
+    background: white;
+    color: black;
+  }
+
+  /* Container utama */
+  .container {
+    max-width: 960px;
+    margin: 20px auto 40px;
+    padding: 0 20px;
+  }
+
+  /* Header global (navigasi atas) */
+  header {
+    border-bottom: 1px solid #ccc;
+    padding: 12px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header .site-name {
+    font-weight: bold;
+    font-size: 20px;
+  }
+  header nav.links a {
+    margin-left: 20px;
+    color: #0066cc;
+    text-decoration: none;
+    font-size: 13px;
+  }
+  header nav.links a:hover {
+    text-decoration: underline;
+  }
+  header .search-cart {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  header .search-cart .search-icon {
+    border: 1px solid #999;
+    width: 20px;
+    height: 20px;
+    background: url('https://cdn-icons-png.flaticon.com/512/622/622669.png') center center no-repeat;
+    background-size: 14px 14px;
+    cursor: pointer;
+    opacity: 0.7;
+  }
+  header .search-cart .cart {
+    cursor: pointer;
+    font-size: 13px;
+    position: relative;
+    color: #333;
+    text-decoration: none;
+  }
+  header .search-cart .cart::after {
+    content: attr(data-count);
+    position: absolute;
+    top: -8px;
+    right: -10px;
+    font-size: 10px;
+    background: red;
+    color: white;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 16px;
+    font-weight: bold;
+  }
+
+  /* Footer global */
+  footer {
+    border-top: 1px solid #ccc;
+    padding: 18px 0;
+    font-size: 13px;
+    color: #555;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  footer nav.footer-links a {
+    color: #0066cc;
+    text-decoration: none;
+    margin-right: 14px;
+  }
+  footer nav.footer-links a:hover {
+    text-decoration: underline;
+  }
+  footer .newsletter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  footer input[type=email] {
+    padding: 6px 8px;
+    font-size: 13px;
+    border: 1px solid #ccc;
+    border-radius: 2px;
+    width: 160px;
+  }
+  footer button.subscribe-btn {
+    background-color: #0066cc;
+    border: none;
+    color: white;
+    padding: 6px 12px;
+    font-size: 13px;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  footer button.subscribe-btn:hover {
+    background-color: #004999;
+  }
+
+
+  /* Bagian konten untuk cart atau checkout */
+  .section-header {
+    font-weight: bold;
+    font-size: 18px;
+    margin: 30px 0 18px 0;
+  }
+
+  /* Tabel cart produk */
+  table.cart-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  table.cart-table th, table.cart-table td {
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid #ccc;
+  }
+  table.cart-table th {
+    font-weight: bold;
+    background: #f7f7f7;
+  }
+  table.cart-table td img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    border: 1px solid #ccc;
+    margin-right: 10px;
+  }
+  table.cart-table .item-info {
+    font-size: 13px;
+  }
+  table.cart-table .quantity input {
+    width: 40px;
+    padding: 4px 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+  }
+
+  /* Summary card sebelah kanan */
+  .summary-box {
+    border: 1px solid #ccc;
+    padding: 14px 20px;
+    max-width: 260px;
+    font-size: 14px;
+    background: #fafafa;
+  }
+  .summary-box h3 {
+    font-weight: 600;
+    margin-top: 0;
+    margin-bottom: 14px;
+  }
+  .summary-box table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .summary-box td {
+    padding: 6px 0;
+  }
+  .summary-box td.description {
+    color: #555;
+  }
+  .summary-box td.amount {
+    text-align: right;
+    font-weight: bold;
+  }
+  .summary-box .total-row td {
+    font-size: 16px;
+    border-top: 2px solid #ccc;
+    padding-top: 10px;
+  }
+  .summary-box button.checkout-btn {
+    margin-top: 20px;
+    width: 100%;
+    background-color: #0071e3;
+    color: white;
+    border: none;
+    font-weight: bold;
+    font-size: 15px;
+    padding: 10px 0;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .summary-box button.checkout-btn:hover {
+    background-color: #004fa3;
+  }
+
+  /* Layout grid untuk bagian utama (gambar 1 dan 2) */
+  .main-content {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .main-content .cart-table-container {
+    flex-grow: 1;
+    min-width: 580px;
+  }
+  .main-content .summary-container {
+    flex-shrink: 0;
+  }
+
+  /* Section subtotal line under table */
+  .subtotal-line {
+    margin-top: 12px;
+    font-weight: bold;
+    font-size: 14px;
+  }
+  /* garis untuk garis merah/ garis panah merah pada gambar ditiadakan karena instruksi tidak meminta animasi */
+
+  /* Checkout Success style */
+  .success-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid #23a14d;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    color: #23a14d;
+    font-weight: bold;
+    font-size: 22px;
+    margin-right: 12px;
+    user-select: none;
+  }
+  .success-message h2 {
+    font-weight: bold;
+    font-size: 22px;
+    margin: 12px 0 10px 0;
+  }
+  .success-message p {
+    font-size: 14px;
+    margin-top: 0;
+    margin-bottom: 20px;
+  }
+
+  /* Customer Info columns */
+  .customer-info {
+    display: flex;
+    gap: 40px;
+    margin-top: 20px;
+    font-size: 14px;
+  }
+  .customer-info .column {
+    flex: 1;
+  }
+  .customer-info .column h4 {
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+  .customer-info .column address,
+  .customer-info .column p {
+    margin: 2px 0;
+    color: #5555;
+  }
+  .customer-info .column a {
+    color: #0066cc;
+    text-decoration: none;
+    font-size: 13px;
+  }
+  .customer-info .column a:hover {
+    text-decoration: underline;
+  }
+
+  /* QR code input */
+  .coupon-section {
+    margin-top: 20px;
+    font-size: 14px;
+  }
+  .coupon-section input[type=text] {
+    padding: 6px 8px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 2px;
+    width: 140px;
+    margin-right: 8px;
+  }
+  .coupon-section button {
+    background: #0071e3;
+    color: white;
+    font-weight: bold;
+    border: none;
+    padding: 7px 14px;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .coupon-section button:hover {
+    background: #004fa3;
+  }
+
+
+  /* Responsive */
+  @media (max-width: 800px) {
+    .main-content {
+      flex-direction: column;
+    }
+    .main-content .cart-table-container,
+    .main-content .summary-container {
+      min-width: auto;
+      width: 100%;
+    }
+    .customer-info {
+      flex-direction: column;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="site-name">Site Name</div>
+
+    <nav class="links" aria-label="Primary navigation">
+      <a href="#">Category 1</a>
+      <a href="#">Category 2</a>
+      <a href="#">Category 3</a>
+    </nav>
+
+    <div class="search-cart">
+      <div class="search-icon" title="Search"></div>
+      <a href="#" class="cart" data-count="1" title="Cart">Cart (1)</a>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+
+  <!-- Gambar 1 - Cart -->
+  <section id="page-cart">
+    <div class="section-header">Your Cart</div>
+    <div class="main-content">
+
+      <div class="cart-table-container">
+        <table class="cart-table" aria-label="Shopping cart items">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Price</th>
+              <th>Quantity</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <img src="https://via.placeholder.com/60x60?text=T-Shirt" alt="T-Shirt image" />
+                <div class="item-info">
+                  T-Shirt<br/>
+                  Size: Small
+                </div>
+              </td>
+              <td>$20.00</td>
+              <td>
+                <input type="number" min="1" max="99" value="1" aria-label="Quantity for T-Shirt Size Small" />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="subtotal-line">Subtotal: $20.00</div>
+      </div>
+
+      <div class="summary-container">
+        <div class="summary-box">
+          <h3>Summary (1 item)</h3>
+          <table>
+            <tbody>
+              <tr>
+                <td class="description">Subtotal</td>
+                <td class="amount">$20.00</td>
+              </tr>
+              <tr>
+                <td class="description">Shipping</td>
+                <td class="amount">$0.00</td>
+              </tr>
+              <tr>
+                <td class="description">Ext. Taxes</td>
+                <td class="amount">$0.00</td>
+              </tr>
+              <tr class="total-row">
+                <td class="description">Total</td>
+                <td class="amount">$20.00</td>
+              </tr>
+            </tbody>
+          </table>
+          <button class="checkout-btn" onclick="showCheckout()">Checkout</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Gambar 2 - Checkout Success (tersembunyi default) -->
+  <section id="page-checkout" style="display:none;">
+    <div class="section-header">
+      <div style="display:flex; align-items:center;">
+        <div class="success-icon" aria-hidden="true">&#10003;</div>
+        <div>Order #123456</div>
+      </div>
+      <div class="success-message">
+        <h2>Thank you, Kenny!</h2>
+        <p>Your order is confirmed.<br>We've accepted your order and we're getting it ready.</p>
+      </div>
+    </div>
+
+    <div class="main-content">
+
+      <div style="flex: 1; margin-right: 30px;">
+        <div class="customer-info" aria-label="Customer Information">
+          <div class="column">
+            <h4>Shipping Address</h4>
+            <address>
+              Kenny Bostick<br/>
+              12 Waldo Point Road<br/>
+              Woodside, NY 11200<br/>
+              United States<br/>
+              <a href="mailto:kenny@example.com">kenny@example.com</a>
+            </address>
+            <h4>Shipping Method</h4>
+            <p>UPS Ground (Estimated ship time of 3-6 days)</p>
+          </div>
+          <div class="column">
+            <h4>Billing Address</h4>
+            <address>
+              Kenny Bostick<br/>
+              12 Waldo Point Road<br/>
+              Woodside, NY 11200<br/>
+              United States<br/>
+              <a href="mailto:kenny@example.com">kenny@example.com</a>
+            </address>
+            <h4>Payment Method</h4>
+            <p>Ending in 3617 - $23.60</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-container" style="flex-shrink:0;">
+        <div class="summary-box">
+          <h3>Summary (1 item)</h3>
+          <table>
+            <tbody>
+              <tr>
+                <td class="description">Subtotal</td>
+                <td class="amount">$20.00</td>
+              </tr>
+              <tr>
+                <td class="description">Shipping</td>
+                <td class="amount">$3.50</td>
+              </tr>
+              <tr>
+                <td class="description">Ext. Taxes</td>
+                <td class="amount">$0.10</td>
+              </tr>
+              <tr>
+                <td class="description">Gift card or discount code</td>
+                <td class="amount">
+                  <input type="text" placeholder="Enter code" aria-label="Enter gift card or discount code" style="width:100%; padding: 4px; box-sizing: border-box; font-size: 14px; margin-bottom:6px;"/>
+                  <button style="width:100%; padding: 6px; font-weight: bold; border: none; background: #0071e3; color: white; border-radius: 2px; cursor:pointer;">Apply</button>
+                </td>
+              </tr>
+              <tr class="total-row">
+                <td class="description">Total</td>
+                <td class="amount">$23.60</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="#">Category 1</a>
+      <a href="#">Category 2</a>
+      <a href="#">Category 3</a>
+    </nav>
+    <div class="newsletter">
+      <label for="newsletterEmail" style="font-size:13px;">Stay In Touch! Join our Newsletter</label>
+      <input type="email" id="newsletterEmail" name="newsletterEmail" placeholder="Enter Email" />
+      <button class="subscribe-btn" type="button">Subscribe</button>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  // Fungsi menampilkan halaman checkout dan sembunyikan halaman cart
+  function showCheckout() {
+    document.getElementById('page-cart').style.display = 'none';
+    document.getElementById('page-checkout').style.display = 'block';
+    window.scrollTo(0,0);
+  }
+
+  // Untuk demo - Subscribe button alert
+  document.querySelector('.subscribe-btn').addEventListener('click', () => {
+    const emailInput = document.getElementById('newsletterEmail');
+    if(emailInput.value.trim() === '') {
+      alert('Please enter your email to subscribe!');
+      emailInput.focus();
+      return;
+    }
+    alert('Thank you for subscribing: ' + emailInput.value);
+    emailInput.value = '';
+  });
+</script>
+
+</body>
+</html>
